@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Cetak Label Nama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#edf1ee; --panel:#ffffff; --panel2:#f4f7f4; --ink:#17211a; --muted:#5d6b60;
+    --line:#d7dfd8; --green:#0b6b3a; --green-dark:#084f2b; --green-soft:#e2f0e6;
+    --amber:#b7791f; --danger:#b3261e; --shadow:0 18px 45px rgba(23,45,30,.16);
+    --backing:#e8e9b8; --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101511; --panel:#1a211c; --panel2:#212a23; --ink:#eef3ee; --muted:#a7b5aa;
+      --line:#334036; --green:#35b06e; --green-dark:#7fd6a4; --green-soft:#1e3527;
+      --amber:#e0aa4e; --danger:#ff8a80; --shadow:0 18px 45px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,select,input,textarea{font:inherit;color:inherit}
+  button,select,input[type="number"]{min-height:40px}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--green);outline-offset:2px}
+
+  .layout{
+    display:grid; grid-template-columns:minmax(340px,430px) minmax(0,1fr);
+    gap:20px; max-width:1460px; margin:0 auto; padding:18px 18px 96px;
+    align-items:start;
+  }
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:18px;
+    padding:18px; position:sticky; top:14px; max-height:calc(100vh - 28px);
+    overflow:auto; scrollbar-width:thin;
+  }
+  .panel h1{font-size:1.35rem;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+  .lede{margin:0 0 16px;color:var(--muted);font-size:.92rem;line-height:1.45}
+  .step{display:flex;align-items:center;gap:9px;margin:20px 0 10px;font-weight:800;font-size:.98rem}
+  .step:first-of-type{margin-top:0}
+  .step .n{
+    width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;
+    display:grid;place-items:center;font-size:.8rem;flex:0 0 auto;
+  }
+  @media (prefers-color-scheme: dark){ .step .n{color:#0c1710} }
+  label.field{display:block;font-size:.85rem;font-weight:700;margin:12px 0 6px}
+  .hint{font-size:.8rem;color:var(--muted);line-height:1.45;margin:6px 0 0}
+  textarea{
+    width:100%;min-height:190px;resize:vertical;border:1px solid var(--line);
+    border-radius:12px;background:var(--panel2);padding:12px;line-height:1.55;font-size:.95rem;
+  }
+  textarea::placeholder{color:var(--muted);opacity:.85}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btn{
+    border:1px solid var(--line);background:var(--panel2);border-radius:10px;
+    padding:8px 13px;font-weight:700;font-size:.87rem;min-height:40px;
+  }
+  .btn:hover{border-color:var(--green);color:var(--green-dark)}
+  .btn.danger-arm{background:var(--danger);border-color:var(--danger);color:#fff}
+  .filebtn{display:inline-flex;align-items:center}
+  input[type="file"]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{
+    border:1.5px solid var(--line);background:var(--panel2);border-radius:12px;
+    padding:9px 8px;text-align:left;line-height:1.3;
+  }
+  .seg button b{display:block;font-size:.9rem}
+  .seg button span{font-size:.76rem;color:var(--muted)}
+  .seg button[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+  .seg.small{grid-template-columns:1fr 1fr 1fr}
+  .seg.small button{text-align:center;font-weight:700;font-size:.87rem;padding:8px 4px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  select,input[type="number"]{
+    width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel2);
+    padding:8px 10px;font-size:.92rem;
+  }
+  input[type="range"]{width:100%;accent-color:var(--green);height:36px;margin:0}
+  .rangeval{font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--green-dark);font-weight:600}
+  .checks{display:grid;gap:4px;margin-top:6px}
+  .checks label{
+    display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;
+    font-size:.9rem;font-weight:600;cursor:pointer;min-height:40px;
+  }
+  .checks label:hover{background:var(--panel2)}
+  .checks input{width:20px;height:20px;accent-color:var(--green);flex:0 0 auto;margin:0}
+  .checks small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+  details{border:1px solid var(--line);border-radius:12px;padding:4px 14px 12px;margin-top:14px;background:var(--panel2)}
+  summary{font-weight:800;font-size:.9rem;padding:10px 0;cursor:pointer;min-height:40px}
+  .startgrid{display:grid;gap:5px;max-width:230px;margin-top:4px}
+  .startgrid button{
+    min-height:36px;border:1.5px solid var(--line);border-radius:7px;background:var(--panel);
+    font-size:.8rem;font-weight:700;padding:2px 0;font-family:"IBM Plex Mono",monospace;
+  }
+  .startgrid button.skipped{background:repeating-linear-gradient(45deg,var(--panel2) 0 5px,var(--line) 5px 6px);color:var(--muted)}
+  .startgrid button[aria-pressed="true"]{border-color:var(--green);background:var(--green);color:#fff}
+  @media (prefers-color-scheme: dark){ .startgrid button[aria-pressed="true"]{color:#0c1710} }
+
+  .status-counts{display:flex;gap:8px;margin:10px 0}
+  .status-counts .box{
+    flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2);
+  }
+  .status-counts .box b{display:block;font-size:1.3rem;line-height:1.1}
+  .status-counts .box span{font-size:.78rem;color:var(--muted);font-weight:700}
+  .status-counts .box.done{border-color:var(--green);background:var(--green-soft)}
+  .namelist{
+    border:1px solid var(--line);border-radius:12px;max-height:240px;overflow:auto;
+    margin:6px 0 14px;background:var(--panel2);scrollbar-width:thin;
+  }
+  .namelist:empty::after{content:"— kosong —";display:block;padding:12px;color:var(--muted);font-size:.85rem;text-align:center}
+  .name-row{
+    display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;
+    border-bottom:1px solid var(--line);font-size:.88rem;
+  }
+  .name-row:last-child{border-bottom:none}
+  .name-row .who{flex:1;min-width:0;line-height:1.3}
+  .name-row .who b{display:block;overflow-wrap:break-word}
+  .name-row .who span{color:var(--muted);font-size:.78rem}
+  .name-row button{
+    border:1px solid var(--line);background:var(--panel);border-radius:8px;
+    padding:5px 10px;font-size:.78rem;font-weight:700;min-height:36px;flex:0 0 auto;
+  }
+  .name-row button:hover{border-color:var(--green);color:var(--green-dark)}
+  .list-title{font-size:.88rem;font-weight:800;margin:14px 0 2px}
+  .list-title .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+  .dot.pending{background:var(--amber)} .dot.done{background:var(--green)}
+  .list-note{font-size:.78rem;color:var(--muted);margin:0 0 4px}
+  input[type="search"]{
+    width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel2);
+    padding:8px 10px;font-size:.92rem;min-height:40px;margin-top:4px;
+  }
+  .deploy-link{
+    display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-weight:700;
+    color:var(--green-dark);font-size:.9rem;min-height:36px;
+  }
+
+  /* ---------- Preview ---------- */
+  .preview{min-width:0}
+  .toolbar{
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:12px 16px;margin-bottom:16px;position:sticky;top:14px;z-index:5;
+  }
+  .toolbar .stat{font-size:.9rem;color:var(--muted)}
+  .toolbar .stat b{color:var(--ink);font-size:1.02rem}
+  .toolbar .spacer{flex:1}
+  .calib-btn[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#fff}
+  .print-btn{
+    background:var(--green);color:#fff;border:none;border-radius:12px;
+    padding:11px 22px;font-weight:800;font-size:.98rem;min-height:46px;
+    display:inline-flex;align-items:center;gap:9px;
+  }
+  .print-btn:hover{background:var(--green-dark)}
+  @media (prefers-color-scheme: dark){ .print-btn{color:#0c1710} .print-btn:hover{background:#57c98a} }
+  .print-note{width:100%;font-size:.8rem;color:var(--muted);margin:0;line-height:1.45}
+  .print-note b{color:var(--ink)}
+  .sheet-block{margin:0 auto 26px;width:fit-content;max-width:100%}
+  .sheet-caption{
+    display:flex;justify-content:space-between;gap:12px;font-size:.82rem;color:var(--muted);
+    margin:0 2px 8px;font-weight:600;
+  }
+  .sheet-scale{position:relative;margin:0 auto}
+  .sheet{
+    position:absolute;top:0;left:0;transform-origin:top left;
+    background:var(--backing);border-radius:3mm;box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .label{
+    position:absolute;background:#fff;border-radius:2.2mm;color:#111;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:2mm 3mm;overflow:hidden;
+  }
+  .label.left{align-items:flex-start;text-align:left}
+  .label .num{
+    position:absolute;top:1.2mm;left:2mm;font-size:7.5pt;color:#9aa79c;
+    font-family:"IBM Plex Mono",monospace;font-weight:600;
+  }
+  .label .seq{
+    font-size:.62em;font-weight:700;color:var(--green);letter-spacing:.04em;margin-bottom:.15em;
+  }
+  .label .name{font-weight:700;line-height:1.18;max-width:100%;overflow-wrap:break-word}
+  .label .sub{line-height:1.25;color:#3d4a40;margin-top:.28em;max-width:100%;overflow-wrap:break-word}
+  .label.empty{background:rgba(255,255,255,.55)}
+  .label.skipped{
+    background:repeating-linear-gradient(45deg,rgba(255,255,255,.65) 0 2.2mm,rgba(120,130,110,.28) 2.2mm 2.7mm);
+  }
+  .label .ghost{font-size:8.5pt;color:#8b978c;font-weight:600}
+  .label.printed{background:#e7f3ea}
+  .label .mark-btn{
+    position:absolute;top:1mm;right:1.4mm;width:6.5mm;height:6.5mm;min-height:0;
+    border-radius:50%;border:1.5px solid #b9c8bc;background:#fff;color:#7d8b7f;
+    font-size:10pt;font-weight:800;line-height:1;padding:0;display:grid;place-items:center;
+  }
+  .label .mark-btn:hover{border-color:var(--green);color:var(--green)}
+  .label.printed .mark-btn{background:var(--green);border-color:var(--green);color:#fff}
+  .sheet-mark{
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;
+    padding:4px 10px;font-size:.78rem;font-weight:700;min-height:36px;
+  }
+  .sheet-mark:hover{border-color:var(--green);color:var(--green-dark)}
+  .label .calib{text-align:center;line-height:1.5}
+  .label .calib b{font-family:"IBM Plex Mono",monospace;font-size:11pt}
+  .label .calib span{display:block;font-size:8pt;color:#555}
+  .label.calib-label{border:.35mm solid #333}
+  .empty-state{
+    border:1.5px dashed var(--line);border-radius:16px;padding:34px 22px;text-align:center;
+    color:var(--muted);background:var(--panel);line-height:1.55;font-size:.95rem;
+  }
+  .empty-state b{color:var(--ink)}
+  .mobile-printbar{display:none}
+
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;padding:12px 12px 110px;gap:14px}
+    .panel{position:static;max-height:none;overflow:visible}
+    .toolbar{position:static}
+    .toolbar .print-btn{display:none}
+    .mobile-printbar{
+      display:flex;gap:10px;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:20;
+      background:var(--panel);border-top:1px solid var(--line);padding:10px 14px;
+      padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),10px);
+    }
+    .mobile-printbar .stat{font-size:.85rem;color:var(--muted);line-height:1.35}
+    .mobile-printbar .stat b{color:var(--ink)}
+    .mobile-printbar .print-btn{flex:1;justify-content:center}
+  }
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
+
+  /* ---------- Print: only the sheets, exact millimetres ---------- */
+  @media print{
+    body{background:#fff;padding:0}
+    .panel,.toolbar,.sheet-caption,.mobile-printbar,.empty-state,.mark-btn{display:none !important}
+    .layout{display:block;max-width:none;margin:0;padding:0}
+    .sheet-block{margin:0;width:auto}
+    .sheet-scale{margin:0 !important}
+    .sheet{
+      position:relative;transform:none !important;box-shadow:none;border-radius:0;
+      background:#fff;page-break-after:always;break-after:page;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    .sheet-block:last-child .sheet{page-break-after:auto;break-after:auto}
+    .label,.label.printed{background:#fff;border-radius:0}
+    .label.empty,.label.skipped{background:#fff}
+    .label .num,.label .ghost{display:none}
+    body.print-guides .label{border:.25mm solid #999}
+    body.print-guides .label.calib-label{border:.35mm solid #333}
+  }
+</style>
+<style id="pageRule"></style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ================= Controls ================= -->
+  <section class="panel" aria-label="Pengaturan label">
+    <h1>Cetak Label Nama</h1>
+    <p class="lede">Tempel daftar nama, lihat pratinjau tiap lembar stiker, lalu cetak. Tandai yang sudah dicetak agar terpisah dari yang belum; simpan daftarnya ke spreadsheet untuk melanjutkan kapan pun.</p>
+
+    <div class="step"><span class="n">1</span> Daftar nama</div>
+    <label class="field" for="names">Satu nama per baris</label>
+    <textarea id="names" spellcheck="false" placeholder="Nama Lengkap, Gelar&#10;Nama Berikutnya | Jabatan / Unit Kerja&#10;Nama Ketiga | Fakultas / Bagian"></textarea>
+    <p class="hint">Baris kedua (jabatan/unit) opsional: pisahkan dengan tanda <b>|</b> atau Tab — jadi tempelan dari Excel dua kolom langsung terbaca.</p>
+    <div class="btnrow">
+      <label class="btn filebtn" for="fileInput">Impor .txt / .csv / Excel</label>
+      <input type="file" id="fileInput" accept=".txt,.csv,.xls,text/plain,text/csv,application/vnd.ms-excel">
+      <button class="btn" id="exampleBtn" type="button">Isi contoh</button>
+      <button class="btn" id="sortBtn" type="button">Urutkan A–Z</button>
+      <button class="btn" id="dedupeBtn" type="button">Hapus duplikat</button>
+      <button class="btn" id="clearBtn" type="button">Kosongkan</button>
+    </div>
+    <p class="hint" id="importNote" role="status"></p>
+
+    <div class="step"><span class="n">2</span> Kertas stiker</div>
+    <div class="seg" id="presetSeg" role="group" aria-label="Ukuran dan orientasi kertas">
+      <button type="button" data-preset="a5l" aria-pressed="true"><b>A5 Landscape</b><span>210 × 148 mm · 3 × 4 label</span></button>
+      <button type="button" data-preset="a5p" aria-pressed="false"><b>A5 Portrait</b><span>148 × 210 mm · 4 × 3 label</span></button>
+      <button type="button" data-preset="a4l" aria-pressed="false"><b>A4 Landscape</b><span>297 × 210 mm · 3 × 4 label</span></button>
+      <button type="button" data-preset="a4p" aria-pressed="false"><b>A4 Portrait</b><span>210 × 297 mm · 4 × 3 label</span></button>
+    </div>
+    <p class="hint" id="labelSizeNote"></p>
+
+    <label class="field">Mulai dari label ke- <span class="rangeval" id="startVal">1</span></label>
+    <div class="startgrid" id="startGrid" role="group" aria-label="Pilih label awal"></div>
+    <p class="hint">Untuk lembar yang sebagian labelnya sudah terpakai — label sebelum titik mulai dikosongkan.</p>
+
+    <div class="grid2">
+      <div>
+        <label class="field" for="copies">Salinan per nama</label>
+        <input type="number" id="copies" min="1" max="24" step="1" value="1">
+      </div>
+      <div>
+        <label class="field" for="fontFamily">Jenis huruf</label>
+        <select id="fontFamily">
+          <option value="'Public Sans',sans-serif">Sans (Public Sans)</option>
+          <option value="'Source Serif 4',serif">Serif (Source Serif)</option>
+          <option value="Georgia,serif">Serif (Georgia)</option>
+          <option value="Arial,Helvetica,sans-serif">Sans (Arial)</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="field" for="fontSize">Ukuran huruf nama <span class="rangeval" id="fontSizeVal">16 pt</span></label>
+    <input type="range" id="fontSize" min="9" max="30" step="0.5" value="16">
+    <p class="hint">Nama yang panjang otomatis dikecilkan agar tetap muat di labelnya.</p>
+
+    <label class="field">Perataan teks</label>
+    <div class="seg small" id="alignSeg" role="group" aria-label="Perataan teks">
+      <button type="button" data-align="center" aria-pressed="true">Tengah</button>
+      <button type="button" data-align="left" aria-pressed="false">Kiri</button>
+      <button type="button" data-align="bold" aria-pressed="false">Tebal ekstra</button>
+    </div>
+
+    <div class="checks">
+      <label><input type="checkbox" id="showSeq"> <span>Tampilkan nomor urut di label<small>Nomor kecil di atas nama, ikut tercetak</small></span></label>
+      <label><input type="checkbox" id="printGuides"> <span>Garis bantu ikut tercetak<small>Kotak tipis di sekeliling tiap label</small></span></label>
+    </div>
+
+    <details>
+      <summary>Kalibrasi posisi (mm)</summary>
+      <p class="hint" style="margin-top:0">Sesuaikan bila hasil cetak bergeser dari stiker asli. Cetak dulu halaman kalibrasi di kertas biasa skala 100%, tempel di atas lembar stiker, lalu geser margin sampai kotaknya pas.</p>
+      <div class="grid2">
+        <div><label class="field" for="marginX">Margin kiri–kanan</label><input type="number" id="marginX" step="0.5" min="0" max="30"></div>
+        <div><label class="field" for="marginY">Margin atas–bawah</label><input type="number" id="marginY" step="0.5" min="0" max="30"></div>
+        <div><label class="field" for="gapX">Jarak antar kolom</label><input type="number" id="gapX" step="0.5" min="0" max="20"></div>
+        <div><label class="field" for="gapY">Jarak antar baris</label><input type="number" id="gapY" step="0.5" min="0" max="20"></div>
+      </div>
+      <div class="btnrow"><button class="btn" id="resetCalib" type="button">Reset kalibrasi ukuran ini</button></div>
+    </details>
+
+    <div class="step"><span class="n">3</span> Status cetak</div>
+    <div class="status-counts">
+      <div class="box"><b id="countPending">0</b><span>Belum dicetak</span></div>
+      <div class="box done"><b id="countDone">0</b><span>Sudah dicetak</span></div>
+    </div>
+    <label class="field">Pratinjau menampilkan</label>
+    <div class="seg small" id="viewSeg" role="group" aria-label="Pilih daftar yang ditampilkan di pratinjau">
+      <button type="button" data-view="belum" aria-pressed="true">Belum dicetak</button>
+      <button type="button" data-view="sudah" aria-pressed="false">Sudah dicetak</button>
+      <button type="button" data-view="semua" aria-pressed="false">Semua</button>
+    </div>
+    <p class="hint">Yang belum dicetak adalah antrean cetak berikutnya. Klik tombol ✓ di label, tombol per lembar di atas pratinjau, atau tombol di daftar bawah untuk memindahkan nama.</p>
+
+    <label class="field" for="listSearch">Cari nama di daftar</label>
+    <input type="search" id="listSearch" placeholder="Ketik sebagian nama…">
+    <p class="list-title"><span class="dot pending"></span>Belum dicetak (<span id="pendingTitleCount">0</span>)</p>
+    <p class="list-note" id="pendingNote"></p>
+    <div class="namelist" id="pendingList"></div>
+    <p class="list-title"><span class="dot done"></span>Sudah dicetak (<span id="doneTitleCount">0</span>)</p>
+    <p class="list-note" id="doneNote"></p>
+    <div class="namelist" id="doneList"></div>
+
+    <div class="btnrow">
+      <button class="btn" id="exportXls" type="button">Unduh Spreadsheet (Excel)</button>
+      <button class="btn" id="exportCsv" type="button">Unduh CSV</button>
+      <button class="btn" id="resetStatus" type="button">Reset status cetak</button>
+    </div>
+    <p class="hint">Spreadsheet berisi tiga sheet terpisah — Semua, Belum Dicetak, Sudah Dicetak — lengkap dengan posisi lembar dan labelnya. Impor kembali file itu lewat tombol impor di atas untuk melanjutkan dengan status yang sama.</p>
+    <div class="step"><span class="n">4</span> Sinkron Spreadsheet (Apps Script)</div>
+    <label class="field" for="apiUrl">URL Web App Apps Script (berakhiran /exec)</label>
+    <input type="url" id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" style="width:100%">
+    <div class="btnrow">
+      <button class="btn" id="apiTest" type="button">Simpan &amp; Tes Koneksi</button>
+      <button class="btn" id="apiLoad" type="button">Muat dari Spreadsheet</button>
+      <button class="btn" id="apiSave" type="button">Simpan ke Spreadsheet</button>
+    </div>
+    <label class="field" style="font-weight:600"><input type="checkbox" id="apiAuto" checked> Sinkron otomatis tiap status cetak berubah</label>
+    <p class="hint" id="apiStatus">Belum terhubung. Tempel URL /exec dari deployment Apps Script, lalu klik Simpan &amp; Tes Koneksi. URL hanya tersimpan di browser ini (atau isi config.js sebelum deploy agar berlaku di semua perangkat).</p>
+
+  </section>
+
+  <!-- ================= Preview ================= -->
+  <section class="preview" aria-label="Pratinjau lembar label">
+    <div class="toolbar">
+      <span class="stat"><b id="statNames">0</b> nama</span>
+      <span class="stat"><b id="statPending">0</b> belum · <b id="statDone">0</b> sudah dicetak</span>
+      <span class="stat"><b id="statSheets">0</b> lembar tampil</span>
+      <span class="stat" id="statPaper"></span>
+      <span class="spacer"></span>
+      <button class="btn calib-btn" id="calibBtn" type="button" aria-pressed="false">Halaman kalibrasi</button>
+      <button class="print-btn" id="printBtn" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+        Unduh Siap Cetak
+      </button>
+      <p class="print-note">Tombol itu mengunduh file berisi lembar label persis seperti pratinjau — buka file-nya di browser lalu cetak (Ctrl/⌘+P), atau cetak langsung halaman ini dari menu browser. Di jendela cetak: kertas <b id="printPaperName">A5</b>, orientasi <b id="printOrient">Landscape</b>, skala <b>100%</b> (bukan “Fit to page”), margin <b>None / Tanpa</b>.</p>
+    </div>
+    <div id="sheets"></div>
+  </section>
+</div>
+
+<div class="mobile-printbar">
+  <span class="stat"><b id="mStatPending">0</b> belum dicetak · <b id="mStatSheets">0</b> lembar</span>
+  <button class="print-btn" id="printBtnMobile" type="button">Unduh Siap Cetak</button>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  "use strict";
+  var PRESETS = {
+    a5l:{label:"A5 Landscape", paper:"A5", orient:"Landscape", w:210, h:148, cols:3, rows:4, marginX:6,   marginY:5.5, gapX:3,   gapY:3,   font:16},
+    a5p:{label:"A5 Portrait",  paper:"A5", orient:"Portrait",  w:148, h:210, cols:4, rows:3, marginX:5.5, marginY:6,   gapX:3,   gapY:3,   font:15},
+    a4l:{label:"A4 Landscape", paper:"A4", orient:"Landscape", w:297, h:210, cols:3, rows:4, marginX:9,   marginY:4.5, gapX:4.5, gapY:3,   font:20},
+    a4p:{label:"A4 Portrait",  paper:"A4", orient:"Portrait",  w:210, h:297, cols:4, rows:3, marginX:4.5, marginY:9,   gapX:3,   gapY:4.5, font:19}
+  };
+  var state = { preset:"a5l", align:"center", extraBold:false, startAt:1, calibration:false, view:"belum" };
+  var records = [];          // {name, sub, printed} — synced from the textarea
+  var pendingPrinted = [];   // keys imported from a spreadsheet, applied on sync
+  var lastExpanded = [];     // labels of the current preview, for per-sheet marking
+
+  function $(id){ return document.getElementById(id); }
+  var els = {
+    names:$("names"), sheets:$("sheets"), presetSeg:$("presetSeg"), alignSeg:$("alignSeg"),
+    startGrid:$("startGrid"), startVal:$("startVal"), copies:$("copies"),
+    fontFamily:$("fontFamily"), fontSize:$("fontSize"), fontSizeVal:$("fontSizeVal"),
+    showSeq:$("showSeq"), printGuides:$("printGuides"),
+    marginX:$("marginX"), marginY:$("marginY"), gapX:$("gapX"), gapY:$("gapY"),
+    labelSizeNote:$("labelSizeNote"), statNames:$("statNames"), statSheets:$("statSheets"),
+    statPending:$("statPending"), statDone:$("statDone"),
+    countPending:$("countPending"), countDone:$("countDone"),
+    pendingTitleCount:$("pendingTitleCount"), doneTitleCount:$("doneTitleCount"),
+    pendingList:$("pendingList"), doneList:$("doneList"),
+    pendingNote:$("pendingNote"), doneNote:$("doneNote"),
+    listSearch:$("listSearch"), viewSeg:$("viewSeg"),
+    statPaper:$("statPaper"), mStatPending:$("mStatPending"), mStatSheets:$("mStatSheets"),
+    printPaperName:$("printPaperName"), printOrient:$("printOrient"),
+    calibBtn:$("calibBtn"), importNote:$("importNote"), pageRule:$("pageRule")
+  };
+
+  function num(el, fallback){
+    var v = parseFloat(el.value);
+    return isFinite(v) ? v : fallback;
+  }
+  function geometry(){
+    var p = PRESETS[state.preset];
+    var mx = num(els.marginX, p.marginX), my = num(els.marginY, p.marginY);
+    var gx = num(els.gapX, p.gapX),     gy = num(els.gapY, p.gapY);
+    var lw = (p.w - 2*mx - (p.cols-1)*gx) / p.cols;
+    var lh = (p.h - 2*my - (p.rows-1)*gy) / p.rows;
+    return { p:p, mx:mx, my:my, gx:gx, gy:gy, lw:lw, lh:lh, perSheet:p.cols*p.rows };
+  }
+  function parseNames(){
+    var out = [];
+    els.names.value.split(/\r?\n/).forEach(function(line){
+      var t = line.trim();
+      if(!t) return;
+      var parts = t.split(/\t|\||;/).map(function(s){ return s.trim(); }).filter(Boolean);
+      if(!parts.length) return;
+      out.push({ name:parts[0], sub:parts.slice(1).join(" · ") });
+    });
+    return out;
+  }
+  function recordKey(name, sub){ return (name + "|" + sub).toLowerCase(); }
+  /* Rebuild records from the textarea, carrying each name's printed
+     status across edits, sorting, and dedupe by matching name+subtitle. */
+  function syncRecords(){
+    var pool = {};
+    records.forEach(function(r){
+      var k = recordKey(r.name, r.sub);
+      (pool[k] = pool[k] || []).push(r.printed);
+    });
+    records = parseNames().map(function(e){
+      var k = recordKey(e.name, e.sub);
+      var printed = false;
+      var pi = pendingPrinted.indexOf(k);
+      if(pi >= 0){ printed = true; pendingPrinted.splice(pi, 1); }
+      else if(pool[k] && pool[k].length){ printed = pool[k].shift(); }
+      return { name:e.name, sub:e.sub, printed:printed };
+    });
+    return records;
+  }
+  function esc(s){
+    return s.replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function fmt(n){ return (Math.round(n*10)/10).toString().replace(".", ","); }
+
+  function buildStartGrid(){
+    var g = geometry();
+    els.startGrid.style.gridTemplateColumns = "repeat(" + g.p.cols + ", 1fr)";
+    var html = "";
+    for(var i=1;i<=g.perSheet;i++){
+      var cls = i < state.startAt ? "skipped" : "";
+      html += '<button type="button" class="'+cls+'" data-start="'+i+'" aria-pressed="'+(i===state.startAt)+'">'+i+'</button>';
+    }
+    els.startGrid.innerHTML = html;
+    els.startVal.textContent = state.startAt;
+  }
+
+  function labelHTML(g, indexInSheet, entry, seq){
+    var col = indexInSheet % g.p.cols, row = Math.floor(indexInSheet / g.p.cols);
+    var x = g.mx + col*(g.lw+g.gx), y = g.my + row*(g.lh+g.gy);
+    var style = "left:"+x+"mm;top:"+y+"mm;width:"+g.lw+"mm;height:"+g.lh+"mm";
+    var numHtml = '<span class="num">'+(indexInSheet+1)+'</span>';
+    if(state.calibration){
+      return '<div class="label calib-label" style="'+style+'">'+numHtml+
+        '<div class="calib"><b>'+fmt(g.lw)+' × '+fmt(g.lh)+' mm</b>'+
+        '<span>label '+(indexInSheet+1)+' · kolom '+(col+1)+', baris '+(row+1)+'</span></div></div>';
+    }
+    if(entry === "skip"){
+      return '<div class="label skipped" style="'+style+'">'+numHtml+'<span class="ghost">sudah terpakai</span></div>';
+    }
+    if(!entry){
+      return '<div class="label empty" style="'+style+'">'+numHtml+'</div>';
+    }
+    var base = num(els.fontSize, 16);
+    var inner = numHtml;
+    inner += '<button type="button" class="mark-btn" data-rec="'+entry.recIdx+'" title="' +
+      (entry.printed ? "Sudah dicetak — klik untuk kembalikan ke belum dicetak" : "Tandai sudah dicetak") +
+      '" aria-label="' + (entry.printed ? "Kembalikan " : "Tandai sudah dicetak: ") + esc(entry.name) + '">' +
+      (entry.printed ? "✓" : "✓") + '</button>';
+    if(els.showSeq.checked) inner += '<div class="seq">No. '+seq+'</div>';
+    inner += '<div class="name" data-base="'+base+'" style="font-size:'+base+'pt'+(state.extraBold?";font-weight:800":"")+'">'+esc(entry.name)+'</div>';
+    if(entry.sub) inner += '<div class="sub" style="font-size:'+(base*0.58)+'pt">'+esc(entry.sub)+'</div>';
+    return '<div class="label'+(state.align==="left"?" left":"")+(entry.printed?" printed":"")+'" style="'+style+';font-family:'+els.fontFamily.value+'">'+inner+'</div>';
+  }
+
+  function render(){
+    var g = geometry();
+    syncRecords();
+    var copies = Math.max(1, Math.min(24, Math.floor(num(els.copies,1)) || 1));
+    var visible = records.map(function(r, i){ return { r:r, i:i }; }).filter(function(x){
+      if(state.view === "belum") return !x.r.printed;
+      if(state.view === "sudah") return x.r.printed;
+      return true;
+    });
+    var expanded = [];
+    visible.forEach(function(x){
+      for(var c=0;c<copies;c++)
+        expanded.push({ name:x.r.name, sub:x.r.sub, seq:x.i+1, recIdx:x.i, printed:x.r.printed });
+    });
+    lastExpanded = expanded;
+    var offset = state.startAt - 1;
+    var sheetCount = state.calibration ? 1
+      : Math.max(1, Math.ceil((offset + expanded.length) / g.perSheet));
+
+    var doneCount = records.filter(function(r){ return r.printed; }).length;
+    var pendingCount = records.length - doneCount;
+    els.statNames.textContent = records.length;
+    els.statPending.textContent = pendingCount;
+    els.statDone.textContent = doneCount;
+    els.countPending.textContent = pendingCount;
+    els.countDone.textContent = doneCount;
+    els.pendingTitleCount.textContent = pendingCount;
+    els.doneTitleCount.textContent = doneCount;
+    els.mStatPending.textContent = pendingCount;
+    els.statSheets.textContent = sheetCount;
+    els.mStatSheets.textContent = els.statSheets.textContent;
+    renderStatusLists();
+    els.statPaper.textContent = g.p.label + " · label " + fmt(g.lw) + " × " + fmt(g.lh) + " mm";
+    els.labelSizeNote.textContent = "12 label per lembar, tiap label ± " + fmt(g.lw) + " × " + fmt(g.lh) + " mm.";
+    els.printPaperName.textContent = g.p.paper;
+    els.printOrient.textContent = g.p.orient;
+    els.pageRule.textContent = "@page{size:" + g.p.w + "mm " + g.p.h + "mm;margin:0}";
+    document.body.classList.toggle("print-guides", els.printGuides.checked || state.calibration);
+    els.calibBtn.setAttribute("aria-pressed", state.calibration ? "true" : "false");
+    els.calibBtn.textContent = state.calibration ? "Kembali ke nama" : "Halaman kalibrasi";
+
+    var html = "";
+    if(!records.length && !state.calibration){
+      html += '<div class="empty-state"><b>Belum ada nama.</b><br>Tulis atau tempel daftar nama di panel sebelah, ' +
+              'atau tekan <b>Isi contoh</b> untuk melihat bentuk labelnya. Di bawah ini lembar kosongnya.</div><div style="height:16px"></div>';
+    } else if(!expanded.length && !state.calibration){
+      html += '<div class="empty-state">' + (state.view === "belum"
+        ? '<b>Semua nama sudah dicetak.</b><br>Tidak ada antrean tersisa. Lihat daftarnya di tab <b>Sudah dicetak</b>, atau unduh spreadsheet-nya sebagai catatan.'
+        : '<b>Belum ada nama yang ditandai sudah dicetak.</b><br>Tandai lewat tombol ✓ di label atau daftar status cetak.') +
+        '</div><div style="height:16px"></div>';
+    }
+    for(var s=0;s<sheetCount;s++){
+      var labels = "";
+      for(var i=0;i<g.perSheet;i++){
+        var pos = s*g.perSheet + i;
+        var entry = null;
+        if(pos < offset) entry = "skip";
+        else if(expanded[pos-offset]) entry = expanded[pos-offset];
+        labels += labelHTML(g, i, entry, entry && entry.seq);
+      }
+      var caption = state.calibration
+        ? "Halaman kalibrasi — cetak di kertas biasa, skala 100%"
+        : "Lembar " + (s+1) + " dari " + sheetCount +
+          (state.view === "belum" ? " · belum dicetak" : state.view === "sudah" ? " · sudah dicetak" : " · semua nama");
+      var sheetBtn = "";
+      if(!state.calibration && expanded.length){
+        sheetBtn = state.view === "sudah"
+          ? '<button type="button" class="sheet-mark" data-mark-sheet="'+s+'" data-mark-to="0">Kembalikan lembar ini ke belum dicetak</button>'
+          : '<button type="button" class="sheet-mark" data-mark-sheet="'+s+'" data-mark-to="1">Tandai lembar ini sudah dicetak</button>';
+      }
+      html += '<div class="sheet-block">' +
+        '<p class="sheet-caption"><span>'+caption+'</span>'+sheetBtn+'<span>'+g.p.w+' × '+g.p.h+' mm</span></p>' +
+        '<div class="sheet-scale" data-w="'+g.p.w+'" data-h="'+g.p.h+'">' +
+          '<div class="sheet" style="width:'+g.p.w+'mm;height:'+g.p.h+'mm">'+labels+'</div>' +
+        '</div></div>';
+    }
+    els.sheets.innerHTML = html;
+    fitSheets();
+    shrinkLongNames();
+  }
+
+  function fitSheets(){
+    var containerW = els.sheets.clientWidth;
+    if(!containerW) return;
+    var wraps = els.sheets.querySelectorAll(".sheet-scale");
+    wraps.forEach(function(wrap){
+      var wmm = parseFloat(wrap.getAttribute("data-w"));
+      var hmm = parseFloat(wrap.getAttribute("data-h"));
+      var pxPerMm = 96/25.4;
+      var scale = Math.min(1, containerW / (wmm*pxPerMm));
+      wrap.style.width = (wmm*pxPerMm*scale) + "px";
+      wrap.style.height = (hmm*pxPerMm*scale) + "px";
+      wrap.firstElementChild.style.transform = "scale(" + scale + ")";
+    });
+  }
+
+  /* Shrink a name (and its subtitle) until it fits its label. */
+  function shrinkLongNames(){
+    els.sheets.querySelectorAll(".label .name").forEach(function(nameEl){
+      var label = nameEl.parentElement;
+      var size = parseFloat(nameEl.getAttribute("data-base")) || 16;
+      var sub = label.querySelector(".sub");
+      var guard = 0;
+      while(guard++ < 40 && size > 7 &&
+            (nameEl.scrollHeight > label.clientHeight*0.62 ||
+             (sub && label.scrollHeight > label.clientHeight + 2))){
+        size -= 0.5;
+        nameEl.style.fontSize = size + "pt";
+        if(sub) sub.style.fontSize = (size*0.58) + "pt";
+      }
+    });
+  }
+
+  function renderStatusLists(){
+    var q = (els.listSearch.value || "").trim().toLowerCase();
+    function fill(listEl, noteEl, wantPrinted){
+      var rows = records.map(function(r,i){ return {r:r,i:i}; })
+        .filter(function(x){ return x.r.printed === wantPrinted; })
+        .filter(function(x){
+          return !q || (x.r.name + " " + x.r.sub).toLowerCase().indexOf(q) >= 0;
+        });
+      var shown = rows.slice(0, 300);
+      listEl.innerHTML = shown.map(function(x){
+        return '<div class="name-row"><div class="who"><b>'+esc(x.r.name)+'</b>' +
+          (x.r.sub ? '<span>'+esc(x.r.sub)+'</span>' : '') + '</div>' +
+          '<button type="button" data-rec="'+x.i+'">' +
+          (wantPrinted ? "Kembalikan" : "Sudah dicetak ✓") + '</button></div>';
+      }).join("");
+      noteEl.textContent = rows.length > shown.length
+        ? "Menampilkan " + shown.length + " dari " + rows.length + " nama — persempit dengan pencarian."
+        : (q && rows.length ? rows.length + " nama cocok dengan pencarian." : "");
+    }
+    fill(els.pendingList, els.pendingNote, false);
+    fill(els.doneList, els.doneNote, true);
+  }
+
+  /* ---------- Spreadsheet export / import ---------- */
+  function sheetPositions(){
+    var g = geometry();
+    var copies = Math.max(1, Math.min(24, Math.floor(num(els.copies,1)) || 1));
+    var offset = state.startAt - 1;
+    return records.map(function(r, i){
+      var pos = offset + i*copies;
+      return { lembar: Math.floor(pos/g.perSheet)+1, label: (pos % g.perSheet)+1 };
+    });
+  }
+  function spreadsheetRows(){
+    var pos = sheetPositions();
+    return records.map(function(r, i){
+      return [i+1, r.name, r.sub, r.printed ? "Sudah dicetak" : "Belum dicetak",
+              pos[i].lembar, pos[i].label];
+    });
+  }
+  function downloadBlob(content, type, filename){
+    var blob = new Blob([content], { type:type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  function exportCsv(){
+    syncRecords();
+    var lines = [["No","Nama","Baris Kedua","Status","Lembar","Label ke-"]];
+    spreadsheetRows().forEach(function(r){ lines.push(r); });
+    var csv = lines.map(function(row){
+      return row.map(function(c){
+        return '"' + String(c).replace(/"/g, '""') + '"';
+      }).join(",");
+    }).join("\r\n");
+    downloadBlob("\ufeff" + csv, "text/csv;charset=utf-8", "daftar-nama-label.csv");
+  }
+  function exportXls(){
+    syncRecords();
+    var rows = spreadsheetRows();
+    var header = ["No","Nama","Baris Kedua","Status","Lembar","Label ke-"];
+    function cell(v, style){
+      var type = typeof v === "number" ? "Number" : "String";
+      return '<Cell' + (style ? ' ss:StyleID="'+style+'"' : '') +
+             '><Data ss:Type="'+type+'">' + esc(String(v)) + '</Data></Cell>';
+    }
+    function sheet(name, data){
+      var xml = '<Worksheet ss:Name="'+name+'"><Table>' +
+        '<Column ss:Width="42"/><Column ss:Width="240"/><Column ss:Width="200"/>' +
+        '<Column ss:Width="110"/><Column ss:Width="60"/><Column ss:Width="70"/>' +
+        '<Row>' + header.map(function(h){ return cell(h, "hdr"); }).join("") + '</Row>';
+      data.forEach(function(r){
+        xml += '<Row>' + r.map(function(c){ return cell(c); }).join("") + '</Row>';
+      });
+      return xml + '</Table></Worksheet>';
+    }
+    var belum = rows.filter(function(r){ return r[3] === "Belum dicetak"; });
+    var sudah = rows.filter(function(r){ return r[3] === "Sudah dicetak"; });
+    var xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<?mso-application progid="Excel.Sheet"?>\n' +
+      '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" ' +
+      'xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' +
+      '<Styles><Style ss:ID="hdr"><Font ss:Bold="1" ss:Color="#FFFFFF"/>' +
+      '<Interior ss:Color="#0B6B3A" ss:Pattern="Solid"/></Style></Styles>' +
+      sheet("Semua", rows) + sheet("Belum Dicetak", belum) + sheet("Sudah Dicetak", sudah) +
+      '</Workbook>';
+    downloadBlob(xml, "application/vnd.ms-excel;charset=utf-8", "daftar-nama-label.xls");
+  }
+  /* Turn spreadsheet rows (arrays of cell text) into names + printed keys.
+     Returns true when a header with Nama/Status was recognised. */
+  function applySpreadsheetRows(rows){
+    if(!rows.length) return false;
+    var head = rows[0].map(function(c){ return String(c).trim().toLowerCase(); });
+    var iName = head.findIndex(function(h){ return h === "nama" || h === "name"; });
+    var iStatus = head.findIndex(function(h){ return h.indexOf("status") >= 0; });
+    if(iName < 0 || iStatus < 0) return false;
+    var iSub = head.findIndex(function(h){
+      return h.indexOf("baris kedua") >= 0 || h.indexOf("jabatan") >= 0 || h.indexOf("unit") >= 0;
+    });
+    var lines = [];
+    pendingPrinted = [];
+    rows.slice(1).forEach(function(r){
+      var name = String(r[iName] || "").trim();
+      if(!name) return;
+      var sub = iSub >= 0 ? String(r[iSub] || "").trim() : "";
+      lines.push(sub ? name + " | " + sub : name);
+      if(/sudah/i.test(String(r[iStatus] || "")))
+        pendingPrinted.push(recordKey(name, sub));
+    });
+    records = [];
+    els.names.value = lines.join("\n");
+    return true;
+  }
+
+  function applyPreset(key, keepFont){
+    state.preset = key;
+    var p = PRESETS[key];
+    els.marginX.value = p.marginX; els.marginY.value = p.marginY;
+    els.gapX.value = p.gapX;       els.gapY.value = p.gapY;
+    if(!keepFont){
+      els.fontSize.value = p.font;
+      els.fontSizeVal.textContent = p.font + " pt";
+    }
+    els.presetSeg.querySelectorAll("button").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-preset") === key ? "true" : "false");
+    });
+    if(state.startAt > p.cols*p.rows) state.startAt = 1;
+    buildStartGrid();
+    render();
+  }
+
+  /* ---------- Events ---------- */
+  els.names.addEventListener("input", render);
+  [els.copies, els.fontFamily, els.showSeq, els.printGuides,
+   els.marginX, els.marginY, els.gapX, els.gapY].forEach(function(el){
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+  });
+  els.fontSize.addEventListener("input", function(){
+    els.fontSizeVal.textContent = els.fontSize.value.replace(".", ",") + " pt";
+    render();
+  });
+  els.presetSeg.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-preset]");
+    if(btn) applyPreset(btn.getAttribute("data-preset"));
+  });
+  els.alignSeg.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-align]");
+    if(!btn) return;
+    var v = btn.getAttribute("data-align");
+    if(v === "bold"){
+      state.extraBold = !state.extraBold;
+      btn.setAttribute("aria-pressed", state.extraBold ? "true" : "false");
+    } else {
+      state.align = v;
+      els.alignSeg.querySelectorAll("button[data-align='center'],button[data-align='left']").forEach(function(b){
+        b.setAttribute("aria-pressed", b.getAttribute("data-align") === v ? "true" : "false");
+      });
+    }
+    render();
+  });
+  els.startGrid.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-start]");
+    if(!btn) return;
+    state.startAt = parseInt(btn.getAttribute("data-start"), 10) || 1;
+    buildStartGrid();
+    render();
+  });
+  els.viewSeg.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-view]");
+    if(!btn) return;
+    state.view = btn.getAttribute("data-view");
+    els.viewSeg.querySelectorAll("button").forEach(function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+    render();
+  });
+  els.listSearch.addEventListener("input", renderStatusLists);
+  function toggleRecord(idx){
+    syncRecords();
+    if(records[idx]) records[idx].printed = !records[idx].printed;
+    render();
+    queueAutoSync();
+  }
+  [els.pendingList, els.doneList].forEach(function(list){
+    list.addEventListener("click", function(e){
+      var btn = e.target.closest("button[data-rec]");
+      if(btn) toggleRecord(parseInt(btn.getAttribute("data-rec"), 10));
+    });
+  });
+  els.sheets.addEventListener("click", function(e){
+    var mark = e.target.closest("button.mark-btn[data-rec]");
+    if(mark){ toggleRecord(parseInt(mark.getAttribute("data-rec"), 10)); return; }
+    var sheetBtn = e.target.closest("button[data-mark-sheet]");
+    if(!sheetBtn) return;
+    var g = geometry();
+    var s = parseInt(sheetBtn.getAttribute("data-mark-sheet"), 10);
+    var to = sheetBtn.getAttribute("data-mark-to") === "1";
+    var offset = state.startAt - 1;
+    syncRecords();
+    for(var i=0;i<g.perSheet;i++){
+      var entry = lastExpanded[s*g.perSheet + i - offset];
+      if(entry && records[entry.recIdx]) records[entry.recIdx].printed = to;
+    }
+    render();
+    queueAutoSync();
+  });
+  $("exportXls").addEventListener("click", exportXls);
+  $("exportCsv").addEventListener("click", exportCsv);
+  var resetBtn = $("resetStatus"), resetArmed = false, resetTimer = null;
+  resetBtn.addEventListener("click", function(){
+    if(!resetArmed){
+      resetArmed = true;
+      resetBtn.textContent = "Yakin reset semua status?";
+      resetBtn.classList.add("danger-arm");
+      resetTimer = setTimeout(function(){
+        resetArmed = false; resetBtn.textContent = "Reset status cetak";
+        resetBtn.classList.remove("danger-arm");
+      }, 3500);
+      return;
+    }
+    clearTimeout(resetTimer);
+    resetArmed = false; resetBtn.textContent = "Reset status cetak";
+    resetBtn.classList.remove("danger-arm");
+    syncRecords();
+    records.forEach(function(r){ r.printed = false; });
+    render();
+    queueAutoSync();
+  });
+  $("resetCalib").addEventListener("click", function(){ applyPreset(state.preset, true); });
+  els.calibBtn.addEventListener("click", function(){
+    state.calibration = !state.calibration;
+    render();
+    els.sheets.scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+
+  $("exampleBtn").addEventListener("click", function(){
+    var contoh = [];
+    for(var i=1;i<=14;i++){
+      contoh.push("Nama Contoh " + i + ", S.Pd., M.Pd. | Unit Kerja " + ((i-1)%4+1));
+    }
+    records = []; pendingPrinted = [];
+    els.names.value = contoh.join("\n");
+    els.importNote.textContent = "Contoh 14 nama terisi (2 lembar) — ganti dengan daftar nama Anda.";
+    render();
+  });
+  $("sortBtn").addEventListener("click", function(){
+    var lines = els.names.value.split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
+    lines.sort(function(a,b){ return a.localeCompare(b, "id", { sensitivity:"base" }); });
+    els.names.value = lines.join("\n");
+    render();
+  });
+  $("dedupeBtn").addEventListener("click", function(){
+    var seen = {}, kept = [], removed = 0;
+    els.names.value.split(/\r?\n/).forEach(function(line){
+      var t = line.trim(); if(!t) return;
+      var key = t.toLowerCase();
+      if(seen[key]){ removed++; return; }
+      seen[key] = true; kept.push(t);
+    });
+    els.names.value = kept.join("\n");
+    els.importNote.textContent = removed ? removed + " baris duplikat dihapus." : "Tidak ada duplikat.";
+    render();
+  });
+  var clearBtn = $("clearBtn"), clearArmed = false, clearTimer = null;
+  clearBtn.addEventListener("click", function(){
+    if(!clearArmed){
+      clearArmed = true;
+      clearBtn.textContent = "Yakin kosongkan?";
+      clearBtn.classList.add("danger-arm");
+      clearTimer = setTimeout(function(){
+        clearArmed = false; clearBtn.textContent = "Kosongkan";
+        clearBtn.classList.remove("danger-arm");
+      }, 3500);
+      return;
+    }
+    clearTimeout(clearTimer);
+    clearArmed = false; clearBtn.textContent = "Kosongkan";
+    clearBtn.classList.remove("danger-arm");
+    els.names.value = "";
+    records = []; pendingPrinted = [];
+    els.importNote.textContent = "";
+    render();
+    els.names.focus();
+  });
+  $("fileInput").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var text = String(reader.result || "");
+      var fromSpreadsheet = false;
+      if(/<Workbook[\s>]/i.test(text)){
+        /* SpreadsheetML .xls exported by this page (or Excel). */
+        try {
+          var doc = new DOMParser().parseFromString(text, "text/xml");
+          var rows = [];
+          var firstSheet = doc.getElementsByTagName("Worksheet")[0];
+          if(firstSheet){
+            Array.prototype.forEach.call(firstSheet.getElementsByTagName("Row"), function(row){
+              var cells = [];
+              Array.prototype.forEach.call(row.getElementsByTagName("Cell"), function(c){
+                var data = c.getElementsByTagName("Data")[0];
+                cells.push(data ? data.textContent : "");
+              });
+              rows.push(cells);
+            });
+          }
+          fromSpreadsheet = applySpreadsheetRows(rows);
+        } catch(err){ fromSpreadsheet = false; }
+      }
+      if(!fromSpreadsheet && /\.csv$/i.test(file.name)){
+        var rows2 = text.split(/\r?\n/).filter(function(l){ return l.trim(); }).map(function(line){
+          return line.split(/[,;\t]/).map(function(c){
+            return c.trim().replace(/^"|"$/g, "").replace(/""/g, '"');
+          });
+        });
+        fromSpreadsheet = applySpreadsheetRows(rows2);
+        if(!fromSpreadsheet){
+          text = rows2.map(function(r){ return r.filter(Boolean).join(" | "); }).join("\n");
+          els.names.value = text.trim();
+        }
+      } else if(!fromSpreadsheet){
+        els.names.value = text.trim();
+      }
+      render();
+      var done = records.filter(function(r){ return r.printed; }).length;
+      els.importNote.textContent = "Terimpor dari " + file.name + ": " + records.length + " nama" +
+        (done ? " (" + done + " sudah dicetak, " + (records.length-done) + " belum)." : ".");
+    };
+    reader.onerror = function(){
+      els.importNote.textContent = "File tidak bisa dibaca. Coba salin isinya lalu tempel ke kotak daftar nama.";
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  /* The host shell blocks in-page printing, so hand over a standalone
+     file with the exact sheets; the user opens it and prints from there.
+     The page itself is also print-clean for the browser's own print menu. */
+  function downloadPrintFile(){
+    var g = geometry();
+    var clone = els.sheets.cloneNode(true);
+    clone.querySelectorAll(".empty-state, .sheet-caption, .mark-btn").forEach(function(n){ n.remove(); });
+    clone.querySelectorAll(".label.printed").forEach(function(n){ n.classList.remove("printed"); });
+    clone.querySelectorAll(".sheet-scale").forEach(function(wrap){
+      wrap.removeAttribute("style");
+      wrap.className = "page";
+      var sheet = wrap.firstElementChild;
+      sheet.removeAttribute("style");
+      sheet.style.width = g.p.w + "mm";
+      sheet.style.height = g.p.h + "mm";
+    });
+    var guides = (els.printGuides.checked || state.calibration)
+      ? ".label{border:.25mm solid #999}.label.calib-label{border:.35mm solid #333}" : "";
+    var doc = "<!doctype html>\n<html lang=\"id\"><head><meta charset=\"utf-8\">" +
+      "<title>Label Nama " + g.p.label + "</title>" +
+      "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">" +
+      "<link href=\"https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap\" rel=\"stylesheet\">" +
+      "<style>@page{size:" + g.p.w + "mm " + g.p.h + "mm;margin:0}" +
+      "*{box-sizing:border-box}body{margin:0;font-family:'Public Sans',sans-serif;background:#ddd}" +
+      ".hint{max-width:640px;margin:18px auto;background:#fff;border-radius:12px;padding:16px 20px;line-height:1.55;font-size:15px}" +
+      ".page{margin:0 auto 14px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25)}" +
+      ".sheet{position:relative;overflow:hidden;background:#fff}" +
+      ".label{position:absolute;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2mm 3mm;overflow:hidden}" +
+      ".label.left{align-items:flex-start;text-align:left}" +
+      ".label .num,.label .ghost{display:none}" +
+      ".label .seq{font-size:.62em;font-weight:700;color:#0b6b3a;letter-spacing:.04em;margin-bottom:.15em}" +
+      ".label .name{font-weight:700;line-height:1.18;max-width:100%;overflow-wrap:break-word}" +
+      ".label .sub{line-height:1.25;color:#3d4a40;margin-top:.28em;max-width:100%;overflow-wrap:break-word}" +
+      ".label .calib{text-align:center;line-height:1.5}.label .calib b{font-family:'IBM Plex Mono',monospace;font-size:11pt}" +
+      ".label .calib span{display:block;font-size:8pt;color:#555}" + guides +
+      "@media print{body{background:#fff}.hint{display:none}.page{margin:0;box-shadow:none}" +
+      ".sheet-block{page-break-after:always;break-after:page}.sheet-block:last-child{page-break-after:auto;break-after:auto}" +
+      ".sheet{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>" +
+      "<div class=\"hint\"><b>Siap cetak — " + g.p.label + " (" + g.p.w + " × " + g.p.h + " mm), label " +
+      fmt(g.lw) + " × " + fmt(g.lh) + " mm.</b><br>Cetak dengan Ctrl/⌘+P: kertas " + g.p.paper +
+      ", orientasi " + g.p.orient + ", skala 100% (bukan Fit to page), margin None/Tanpa. " +
+      "Kotak petunjuk ini tidak ikut tercetak.</div>" +
+      clone.innerHTML + "</body></html>";
+    var blob = new Blob([doc], { type:"text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "label-nama-" + state.preset +
+      (state.calibration ? "-kalibrasi" : "-" + state.view + "-dicetak") + ".html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  $("printBtn").addEventListener("click", downloadPrintFile);
+  $("printBtnMobile").addEventListener("click", downloadPrintFile);
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){ fitSheets(); shrinkLongNames(); }, 120);
+  });
+
+
+  /* ===== Sinkron Spreadsheet via Apps Script ===== */
+  var apiEls = { url:$("apiUrl"), status:$("apiStatus"), auto:$("apiAuto") };
+  function apiUrl(){
+    var v = (apiEls.url.value || "").trim();
+    if(!v && window.LABEL_API_URL) v = String(window.LABEL_API_URL).trim();
+    return v.replace(/\/+$/,"");
+  }
+  function setApiStatus(msg){ apiEls.status.textContent = msg; }
+  try{
+    var savedUrl = localStorage.getItem("labelApiUrl") || "";
+    apiEls.url.value = savedUrl || (window.LABEL_API_URL || "");
+    if(apiEls.url.value) setApiStatus("URL Apps Script tersimpan. Klik Muat dari Spreadsheet untuk mengambil daftar & status terakhir.");
+  }catch(e){}
+  function apiFetch(path, opts){
+    var base = apiUrl();
+    if(!base) return Promise.reject(new Error("URL /exec belum diisi."));
+    if(!/^https:\/\/script\.google\.com\//.test(base)) return Promise.reject(new Error("URL harus dari script.google.com dan berakhiran /exec."));
+    return fetch(base + path, opts).then(function(r){
+      return r.text().then(function(t){
+        var data; try{ data = JSON.parse(t); }catch(e){ throw new Error("Balasan Apps Script bukan JSON — periksa deployment (akses: Anyone)."); }
+        if(!data.ok) throw new Error(data.error || "Apps Script mengembalikan error.");
+        return data;
+      });
+    });
+  }
+  function syncSave(silent){
+    syncRecords();
+    var payload = { action:"save", records: records.map(function(r){
+      return { name:r.name, sub:r.sub, status: r.printed ? "Sudah dicetak" : "Belum dicetak" };
+    })};
+    if(!silent) setApiStatus("Menyimpan " + records.length + " nama ke Spreadsheet…");
+    return apiFetch("", { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload) })
+      .then(function(d){ setApiStatus("Tersimpan ke Spreadsheet: " + d.total + " nama (" + d.belum + " belum, " + d.sudah + " sudah dicetak) · " + new Date().toLocaleTimeString("id-ID") + " WIB."); return d; })
+      .catch(function(err){ setApiStatus("Gagal menyimpan: " + err.message); if(!silent) throw err; });
+  }
+  function syncLoad(){
+    setApiStatus("Memuat daftar nama dari Spreadsheet…");
+    return apiFetch("?action=list").then(function(d){
+      var rows = (d.records || []).map(function(r){ return [r.name, r.sub || "", r.status || ""]; });
+      if(!rows.length){ setApiStatus("Spreadsheet masih kosong. Isi daftar nama di sini lalu klik Simpan ke Spreadsheet."); return d; }
+      applySpreadsheetRows([["Nama","Baris Kedua","Status"]].concat(rows));
+      render();
+      setApiStatus("Terhubung. " + d.total + " nama dimuat dari Spreadsheet (" + d.belum + " belum, " + d.sudah + " sudah dicetak).");
+      return d;
+    }).catch(function(err){ setApiStatus("Gagal memuat: " + err.message); });
+  }
+  var autoTimer = null;
+  function queueAutoSync(){
+    if(!apiEls.auto.checked || !apiUrl()) return;
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(function(){ syncSave(true); }, 800);
+  }
+  $("apiTest").addEventListener("click", function(){
+    try{ localStorage.setItem("labelApiUrl", apiEls.url.value.trim()); }catch(e){}
+    setApiStatus("Mengetes koneksi…");
+    apiFetch("?action=ping").then(function(d){
+      setApiStatus("Terhubung ke Spreadsheet “" + (d.spreadsheet || "") + "” (" + d.total + " nama). Klik Muat dari Spreadsheet, atau Simpan ke Spreadsheet untuk menulis daftar saat ini.");
+    }).catch(function(err){ setApiStatus("Gagal terhubung: " + err.message); });
+  });
+  $("apiLoad").addEventListener("click", syncLoad);
+  $("apiSave").addEventListener("click", function(){ syncSave(false); });
+
+  applyPreset("a5l");
+})();
+</script>
+</body>
+</html>

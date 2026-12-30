@@ -1,0 +1,77 @@
+PAKET OTOMATIS CETAK LABEL NAMA — VERCEL + APPS SCRIPT
+======================================================
+
+Isi paket:
+- vercel/        : website (index.html, config.js, vercel.json) siap deploy
+- apps-script/   : Code.gs + appsscript.json untuk Google Apps Script
+- Daftar-Nama-Label-Template.xlsx : template spreadsheet (Semua /
+                   Belum Dicetak / Sudah Dicetak) bila ingin isi manual
+
+Jujur soal "otomatis": deploy tetap butuh Anda masuk (login) dan
+menyetujui izin di akun Google dan Vercel Anda sendiri — itu tidak
+bisa dilakukan orang lain. Sesudah dua langkah sekali ini, sisanya
+otomatis: tiap status cetak berubah, website menyimpannya sendiri
+ke Spreadsheet, dan nama yang sudah dicetak terpisah dari yang belum.
+
+------------------------------------------------------
+LANGKAH 1 — APPS SCRIPT + SPREADSHEET (sekali, ±3 menit)
+------------------------------------------------------
+1. Buka https://script.google.com lalu klik "New project".
+2. Hapus isi editor, tempel seluruh isi apps-script/Code.gs.
+3. Beri nama project, misalnya: Cetak Label Nama.
+4. Klik Run pada fungsi "setup". Setujui izin akses Google Sheets
+   (Review permissions → pilih akun Anda → Allow).
+   Spreadsheet "Daftar Nama Label — Status Cetak" dibuat otomatis
+   dengan sheet: Semua, Belum Dicetak, Sudah Dicetak.
+5. Klik Deploy → New deployment → ikon gerigi → Web app.
+   - Execute as: Me
+   - Who has access: Anyone
+   Klik Deploy, setujui izin bila diminta.
+6. Salin URL Web App yang berakhiran /exec. URL ini kuncinya —
+   jangan dibagikan ke publik, siapa pun yang memegangnya bisa
+   membaca/menulis daftar nama Anda.
+
+Catatan: setiap mengubah Code.gs, deploy ulang lewat
+Deploy → Manage deployments → Edit → Version: New version,
+agar URL /exec yang sama memakai kode terbaru.
+
+------------------------------------------------------
+LANGKAH 2 — DEPLOY WEBSITE KE VERCEL (sekali, ±2 menit)
+------------------------------------------------------
+Pilih salah satu:
+A. Tanpa coding: buka https://vercel.com/new, masuk, lalu seret
+   (drag & drop) folder "vercel" dari paket ini, beri nama project,
+   klik Deploy. Selesai, Vercel memberi URL publik website Anda.
+B. Vercel CLI: masuk ke folder "vercel", jalankan:
+     npx vercel --prod
+   Ikuti pertanyaan di terminal sampai URL publik muncul.
+
+Opsional sebelum deploy: isi URL /exec Langkah 1 ke vercel/config.js
+(window.LABEL_API_URL = "https://script.google.com/.../exec";)
+agar semua perangkat langsung terhubung. Bila dikosongkan, URL
+ditempel sekali di website dan tersimpan di browser perangkat itu.
+
+------------------------------------------------------
+LANGKAH 3 — HUBUNGKAN & PAKAI
+------------------------------------------------------
+1. Buka URL website dari Vercel.
+2. Di bagian "4 Sinkron Spreadsheet (Apps Script)", tempel URL /exec,
+   klik "Simpan & Tes Koneksi" sampai muncul "Terhubung…".
+3. Klik "Muat dari Spreadsheet" untuk mengambil daftar terakhir,
+   atau isi/tempel daftar nama lalu klik "Simpan ke Spreadsheet".
+4. Centang "Sinkron otomatis" (sudah tercentang): setiap Anda
+   menandai label/lembar sudah dicetak, statusnya langsung
+   tersimpan ke Spreadsheet — sheet Belum Dicetak dan Sudah
+   Dicetak selalu terpisah dan terbaru.
+5. Cetak seperti biasa: pratinjau per lembar 12 label, unduh siap
+   cetak, skala 100%, margin None/Tanpa.
+
+------------------------------------------------------
+CATATAN
+------------------------------------------------------
+- Tanpa URL Apps Script, website tetap jalan penuh seperti
+  sebelumnya (unduh/impor spreadsheet manual).
+- Status cetak resmi tersimpan di Google Spreadsheet Anda;
+  membuka website di perangkat lain tinggal Muat dari Spreadsheet.
+- Template xlsx di paket ini hanya contoh format manual; sheet
+  resmi dibuat otomatis oleh setup() di Langkah 1.
